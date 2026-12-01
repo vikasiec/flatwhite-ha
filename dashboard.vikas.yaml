@@ -1,0 +1,87 @@
+# Flatwhite for Vikas's flat (Pune).
+# Create a new dashboard → ⋮ → Raw configuration editor → paste this in.
+#
+# Every entity id below is a PLACEHOLDER. After Home Assistant is set up, open
+# Developer tools → States, find the real ids, and replace them here. Anything that
+# doesn't exist yet is simply hidden, so you can paste this in on day one.
+title: Home
+views:
+  - title: Home
+    path: home
+    icon: mdi:home-variant-outline
+    type: panel
+    cards:
+      - type: custom:flatwhite-home-card
+        name: Vikas
+
+        # Weather from Met.no (added automatically during onboarding).
+        weather: weather.forecast_home
+        # Air quality, India CPCB scale. e.g. the WAQI integration for a Pune station:
+        aqi: sensor.pune_hadapsar_air_quality_index
+
+        rooms:
+          - { id: living_room, name: Living room, icon: mdi:sofa-outline }
+          - { id: kitchen, name: Kitchen, icon: mdi:countertop-outline }
+          - { id: study, name: Study, icon: mdi:desk }
+          - { id: bedroom, name: Bedroom, icon: mdi:bed-outline }
+          - { id: entrance, name: Entrance, icon: mdi:door-open }
+          - { id: parking, name: Parking, icon: mdi:car-electric-outline }
+
+        # Smart bulbs (light.*) get a brightness slider; smart plugs (switch.*) get a toggle.
+        lights:
+          - { entity: light.living_room_ceiling, name: Ceiling, room: living_room, icon: mdi:ceiling-light-outline }
+          - { entity: light.living_room_floor_lamp, name: Floor lamp, room: living_room, icon: mdi:floor-lamp-outline }
+          - { entity: light.kitchen, name: Kitchen, room: kitchen, icon: mdi:ceiling-light-outline }
+          - { entity: light.study_desk_lamp, name: Desk lamp, room: study, icon: mdi:desk-lamp }
+          - { entity: light.bedroom, name: Bedroom, room: bedroom, icon: mdi:ceiling-light-outline }
+          - { entity: switch.entrance_light, name: Entrance, room: entrance, icon: mdi:wall-sconce-flat-outline }
+
+        # Wi-Fi speakers HA can control. The boAt Stone Lumos and Portronics Nadya are
+        # Bluetooth-only, so they can't appear here.
+        media:
+          - { entity: media_player.jbl_authentics, name: JBL Authentics, room: living_room, photo: jbl-authentics.webp }
+          - { entity: media_player.lg_sc9s, name: LG soundbar, room: living_room, photo: lg-sc9s.webp }
+          - { entity: media_player.living_room_tv, name: TV, room: living_room }
+
+        # MG Windsor. Ids default to <domain>.mg_windsor_<suffix>, the same names
+        # your Windsor Glance bridge reads (sensor.mg_windsor_soc, lock.mg_windsor_doors, ...).
+        # Override any one under `entities:` if your integration names it differently.
+        car:
+          prefix: mg_windsor
+          name: Windsor
+          low_tyre_psi: 32
+          # entities:
+          #   soc: sensor.mg_windsor_soc
+          #   range: sensor.mg_windsor_range
+          #   charging: binary_sensor.mg_windsor_charging
+          #   plugged: binary_sensor.mg_windsor_charger_connected
+          #   charge_time: sensor.mg_windsor_remaining_charging_time
+          #   lock: lock.mg_windsor_doors
+          #   cabin: sensor.mg_windsor_interior_temperature
+          #   location: device_tracker.mg_windsor_location
+          #   tyre_fl: sensor.mg_windsor_front_left_tyre_pressure   # likewise tyre_fr, tyre_rl, tyre_rr
+
+        # Qubo cameras (via RTSP / go2rtc / Generic Camera). `motion` is optional.
+        cameras:
+          - { entity: camera.qubo_entrance, name: Entrance, room: entrance, motion: binary_sensor.qubo_entrance_motion }
+          - { entity: camera.qubo_living_room, name: Living room, room: living_room, motion: binary_sensor.qubo_living_room_motion }
+        camera_refresh: 10   # seconds between snapshots
+
+        vacuum: vacuum.robot_vacuum               # Dreame / Mova (dreame_vacuum) for the room map
+        dishwasher: sensor.dishwasher_operation_state   # Home Connect (Bosch / Siemens)
+
+        network:
+          ping: binary_sensor.8_8_8_8
+          speedtest: speedtest
+          # dns: home_dns        # TechnitiumDNS, if you run it
+          # devices:             # Tailscale
+          #   - { prefix: windows_laptop, name: Laptop, icon: mdi:laptop }
+          #   - { prefix: galaxy_s23_ultra, name: S23 Ultra, icon: mdi:cellphone }
+
+        placement:   # which room page shows each appliance (all appear on the overview)
+          tv: living_room
+          dishwasher: kitchen
+          vacuum: living_room
+          car: parking
+          network: study
+          cameras: entrance

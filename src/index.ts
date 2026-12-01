@@ -1,29 +1,24 @@
-import {FlatwhiteCoffeeCard} from './coffee';
 import {FlatwhiteHomeCard} from './home';
-import {FlatwhiteTeslaCard} from './tesla';
+import {FlatwhiteCarCard} from './car';
+import {FlatwhiteCameraCard} from './camera';
 import {FlatwhiteVacuumCard} from './vacuum';
 import {FlatwhiteTvCard} from './tv';
 import {FlatwhiteDishwasherCard} from './dishwasher';
 import {FlatwhiteWeatherCard} from './weather';
-import {FlatwhitePrinterCard} from './printer';
 import {FlatwhiteNetworkCard} from './network';
-if(!customElements.get('flatwhite-coffee-card'))customElements.define('flatwhite-coffee-card',FlatwhiteCoffeeCard);
-// The home card creates the Tesla card with `new`, so the element must be defined before any home card builds.
-if(!customElements.get('flatwhite-tesla-card'))customElements.define('flatwhite-tesla-card',FlatwhiteTeslaCard);
-if(!customElements.get('flatwhite-vacuum-card'))customElements.define('flatwhite-vacuum-card',FlatwhiteVacuumCard);
-if(!customElements.get('flatwhite-tv-card'))customElements.define('flatwhite-tv-card',FlatwhiteTvCard);
-if(!customElements.get('flatwhite-dishwasher-card'))customElements.define('flatwhite-dishwasher-card',FlatwhiteDishwasherCard);
-if(!customElements.get('flatwhite-printer-card'))customElements.define('flatwhite-printer-card',FlatwhitePrinterCard);
-if(!customElements.get('flatwhite-network-card'))customElements.define('flatwhite-network-card',FlatwhiteNetworkCard);
-if(!customElements.get('flatwhite-weather-card'))customElements.define('flatwhite-weather-card',FlatwhiteWeatherCard);
-if(!customElements.get('flatwhite-home-card'))customElements.define('flatwhite-home-card',FlatwhiteHomeCard);
+// The home card creates these with `new`, so every element must be defined before any home card builds.
+const cards:[string,CustomElementConstructor,string,string][]=[
+  ['flatwhite-car-card',FlatwhiteCarCard,'EV (MG Windsor)','Battery, range, charging, lock and tyre pressures for an EV, from plain entities.'],
+  ['flatwhite-camera-card',FlatwhiteCameraCard,'Cameras','Snapshot tiles with motion badges; tap for the live view.'],
+  ['flatwhite-vacuum-card',FlatwhiteVacuumCard,'Robot vacuum','Live map, rooms, start / pause / dock and cleaning mode for Dreame and Mova vacuums.'],
+  ['flatwhite-tv-card',FlatwhiteTvCard,'TV','Your TV showing a daily illustration, with power, volume, apps and sources.'],
+  ['flatwhite-dishwasher-card',FlatwhiteDishwasherCard,'Dishwasher','Progress, finish time, programs, options, start and stop for Home Connect dishwashers.'],
+  ['flatwhite-network-card',FlatwhiteNetworkCard,'Network','Internet status, speed test and Tailscale devices.'],
+  ['flatwhite-weather-card',FlatwhiteWeatherCard,'Weather','Now, the next hours, the week, and air quality.'],
+  ['flatwhite-home-card',FlatwhiteHomeCard,'Flatwhite Home','A personal Home Assistant dashboard with rooms, lights, listening, car and cameras.'],
+];
 const registry=(window as any).customCards||((window as any).customCards=[]);
-if(!registry.some((c:any)=>c.type==='flatwhite-coffee-card'))registry.push({type:'flatwhite-coffee-card',name:'La Marzocco',description:'Micra, original Mini and Mini R. Real finishes and machine controls.',preview:true});
-if(!registry.some((c:any)=>c.type==='flatwhite-tesla-card'))registry.push({type:'flatwhite-tesla-card',name:'Tesla',description:'Battery, range, charging, lock, sentry, climate and quick actions for a Tesla Fleet car.',preview:false});
-if(!registry.some((c:any)=>c.type==='flatwhite-vacuum-card'))registry.push({type:'flatwhite-vacuum-card',name:'Robot vacuum',description:'Live map, rooms, start / pause / dock and cleaning mode for Dreame and Mova vacuums.',preview:false});
-if(!registry.some((c:any)=>c.type==='flatwhite-tv-card'))registry.push({type:'flatwhite-tv-card',name:'TV',description:'Your TV showing today\'s Two of a Kind illustration, with power, volume, apps and sources.',preview:false});
-if(!registry.some((c:any)=>c.type==='flatwhite-dishwasher-card'))registry.push({type:'flatwhite-dishwasher-card',name:'Dishwasher',description:'Progress, finish time, programs, options, start and stop for Home Connect dishwashers.',preview:false});
-if(!registry.some((c:any)=>c.type==='flatwhite-printer-card'))registry.push({type:'flatwhite-printer-card',name:'3D printer',description:'Progress, camera, temperatures and AMS filament for Bambu Lab printers.',preview:false});
-if(!registry.some((c:any)=>c.type==='flatwhite-network-card'))registry.push({type:'flatwhite-network-card',name:'Network',description:'Internet status, speed test and Tailscale devices.',preview:false});
-if(!registry.some((c:any)=>c.type==='flatwhite-weather-card'))registry.push({type:'flatwhite-weather-card',name:'Weather',description:'Now, the next hours and the week as temperature-range bars.',preview:false});
-if(!registry.some((c:any)=>c.type==='flatwhite-home-card'))registry.push({type:'flatwhite-home-card',name:'Flatwhite Home',description:'A personal Home Assistant dashboard with rooms, lights, listening and coffee.',preview:false});
+for(const [tag,ctor,name,description] of cards){
+  if(!customElements.get(tag))customElements.define(tag,ctor);
+  if(!registry.some((c:any)=>c.type===tag))registry.push({type:tag,name,description,preview:false});
+}

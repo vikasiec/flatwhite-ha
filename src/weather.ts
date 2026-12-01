@@ -7,7 +7,11 @@ import glass from './glass.css' with { type: 'text' };
  * (so a warm day visibly sits to the right of a cold one). Forecasts come from
  * weather.get_forecasts and refresh every 30 minutes or when the entity updates.
  */
-export interface WeatherConfig { type?: string; entity: string; name?: string; }
+export interface WeatherConfig { type?: string; entity: string; name?: string; /** Air quality sensor (Indian CPCB AQI scale). */ aqi?: string; }
+
+/** India's CPCB National AQI bands: upper bound, word, colour. */
+const AQI_BANDS: [number, string, string][] = [[50, 'Good', '#30d158'], [100, 'Satisfactory', '#a3d955'], [200, 'Moderate', '#ffd60a'], [300, 'Poor', '#ff9f0a'], [400, 'Very poor', '#ff453a'], [Infinity, 'Severe', '#b4235a']];
+export function aqiBand(v: number) { return AQI_BANDS.find(([max]) => v <= max)!; }
 
 interface Forecast { datetime: string; condition?: string; temperature?: number; templow?: number; precipitation?: number; wind_speed?: number; }
 
@@ -178,6 +182,18 @@ export class FlatwhiteWeatherCard extends HTMLElement {
     }
     if (Number.isFinite(Number(a.humidity))) { const f = el('span', 'fact'); f.append(icon('mdi:water-percent'), el('span', '', `${Math.round(Number(a.humidity))}%`)); f.title = 'Humidity'; facts.push(f); }
     if (Number.isFinite(Number(a.uv_index))) { const f = el('span', 'fact'); f.append(icon('mdi:sun-wireless-outline'), el('span', '', `UV ${Math.round(Number(a.uv_index))}`)); f.title = 'UV index'; facts.push(f); }
+    const aqi = this.config.aqi ? this.data?.states[this.config.aqi] : undefined;
+    if (aqi && Number.isFinite(Number(aqi.state))) {
+      const v = Math.round(Number(aqi.state));
+      const [, word, colour] = aqiBand(v);
+      const f = el('button', 'fact aqi');
+      f.type = 'button';
+      f.style.setProperty('--aqi', colour);
+      f.title = 'Air quality (AQI)';
+      f.addEventListener('click', () => moreInfo(this, this.config.aqi!));
+      f.append(el('span', 'aqi-dot'), el('span', '', `AQI ${v} · ${word}`));
+      facts.push(f);
+    }
     n.facts.replaceChildren(...facts);
 
     // Hours: now plus the next 9.
